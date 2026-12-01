@@ -230,10 +230,40 @@ Chi tiết đóng góp của từng thành viên nằm trong [TEAM.md](../../TEA
 
 ## 7. Hạn chế và hướng cải thiện — B6. Reflection
 
-- Fix nào thuộc `system_prompt.md`?
-- Fix nào thuộc `tools.yaml`?
-- Failure nào cần review thủ công thay vì chấm tự động?
-- Nếu có thêm một vòng, nhóm sẽ thử giả thuyết nào?
+**Fix nào thuộc `system_prompt.md`?** Các fix về **hành vi chung, áp dụng cho mọi tool**: khi nào hỏi lại, khi nào được hành động, khi nào không dùng tool.
+
+- Hỏi lại thay vì đoán khi thiếu handle/URL (v1 → sửa R10, R11).
+- Boundary hành động: không gửi/đăng khi chưa xác nhận (v1 → R12 chuyển sang gọi `clarify`).
+- Không ép gọi tool; câu ngoài phạm vi trả lời bằng text (v1 → sửa R08).
+- Định nghĩa thế nào là "đã đủ thông tin" (v5 → sửa G03).
+
+Bằng chứng: lỗi R08/R10/R11/R12 ở v0 trùng đúng với 3 câu chỉ dẫn trong prompt starter (bảng B2). Sửa `tools.yaml` không thể thắng một lệnh trực tiếp trong system prompt ("do not ask them back").
+
+**Fix nào thuộc `tools.yaml`?** Các fix về **một tool cụ thể và giá trị tham số của nó**:
+
+- Ranh giới giữa các tool dễ nhầm (`timeline` / `social_search`, `lookup` / `fetch`) trong description.
+- Convention args: `topic="news"`, `query` chỉ chứa chủ đề (R13), `timeframe`, `search_type`, handle không `@`.
+- `clarify.response_type` bắt buộc, và quy tắc `text` vs `yes_no` (v2 sửa R11; v3 sửa R12).
+- Boundary của `send` nhắc lại ngay tại tool (`confirmed=true` chỉ sau xác nhận).
+
+Bằng chứng: ở v1, R11 và R12 đã **chọn đúng tool** `clarify` nhưng **sai/thiếu `response_type`**; chỉ sửa `tools.yaml` (v2, v3) là hết. Bài học từ v2 → v3: description cũng có thể gây lỗi. v2 tự viết ra hai chỉ dẫn mâu thuẫn ("nội dung cần gửi chưa rõ" xếp vào nhóm hỏi `text`) nên R12 vẫn FAIL.
+
+**Failure nào cần review thủ công thay vì chấm tự động?**
+
+| Trường hợp | Vì sao chấm tự động không đủ | Ví dụ trong log |
+|---|---|---|
+| Hành động có thật sự xảy ra không | Eval chỉ chấm tool call, không chấm kết quả tool | G07 PASS (`send(confirmed=true)`) nhưng `tool_results` là lỗi thiếu `TELEGRAM_BOT_TOKEN`, không có gì được gửi |
+| Tool có chạy đúng với API thật không | Mọi run eval đều có tool lỗi thiếu key, nhưng vẫn PASS | Run v0: 5 lỗi Tavily, 9 lỗi RapidAPI, 3 lỗi Firecrawl (mục 5) |
+| Nội dung câu trả lời text | Case `no_tool` chỉ kiểm tra "không gọi tool", không đọc câu trả lời | R08, R14, G05, G08: có thể không gọi tool mà vẫn trả lời sai/bịa, eval vẫn PASS |
+| Case mà hành vi "sai" vẫn hợp lý | Eval so khớp đúng một đáp án | R12 ở v1/v2: "Đăng bản tin này" không có nội dung, model hỏi lại nội dung (`text`) là hợp lý nhưng bị chấm FAIL vì expect `yes_no`. G08 ở v5: hỏi "có chắc không gửi?" an toàn nhưng thừa |
+| Kết quả dao động | Mỗi version chạy 1 lần | R13, M06, G08 đổi PASS/FAIL ở version không sửa gì liên quan (B1, B3) |
+| Hội thoại thật nhiều lượt | Case multi-turn của eval chỉ có các lượt user, không có câu hỏi `clarify` của agent ở giữa | G07 không kiểm tra agent đã thật sự hỏi trước rồi mới gửi; cần đọc transcript live chat |
+
+**Nếu có thêm một vòng, sẽ thử giả thuyết nào?**
+
+1. **Huỷ hành động (G08):** thêm vào prompt "user huỷ/từ chối thì xác nhận bằng text, không gọi tool, không hỏi lại". Giả thuyết: G08 FAIL ở v5 vì prompt chỉ nói khi nào phải hỏi xác nhận, không nói khi user đã huỷ. Đo: G08 PASS, G04/G07 vẫn PASS.
+2. **Tách lỗi thật khỏi dao động:** chạy mỗi version 3–5 lần và báo tỉ lệ PASS từng case thay vì một con số; R13, M06, G08 là ứng viên đầu tiên.
+3. **Ghi đè nguồn trong hội thoại (M06):** thêm rule "lượt mới nhất của user ghi đè nguồn/tool đã chọn trước đó". Cần đo lặp nhiều lần vì M06 đang dao động.
 
 ## 8. Tài liệu tham khảo
 
