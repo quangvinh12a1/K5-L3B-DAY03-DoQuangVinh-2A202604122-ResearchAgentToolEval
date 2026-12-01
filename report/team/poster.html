@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Agent — Day 03 · DoQuangVinh-2A202604122</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d1d1b; --muted: #5f5e58; --line: #e3e1d9;
+    --accent: #1f6feb; --accent-soft: #e6efff; --new: #b54708; --new-soft: #fff1e6;
+    --ok: #1a7f37; --warn: #9a6700;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413; --card: #1e1e1c; --ink: #ecebe6; --muted: #a3a29b; --line: #34332f;
+      --accent: #6ea8ff; --accent-soft: #1c2a42; --new: #ffa45c; --new-soft: #3a2614;
+      --ok: #4ac26b; --warn: #d6a531;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  .poster { max-width: 1100px; margin: 0 auto; padding: 36px 28px 44px; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 24px; }
+  .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 40px; line-height: 1.1; margin: 6px 0 10px; letter-spacing: -.01em; }
+  .lede { font-size: 18px; max-width: 820px; margin: 0; }
+  .lede strong { color: var(--accent); }
+  h2 {
+    font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .stack { display: grid; gap: 22px; align-content: start; }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .tools { grid-template-columns: 1fr; } }
+  .tool { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .tool code { font-weight: 600; font-size: 14px; }
+  .tool p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+  .tool.new { border-color: var(--new); background: var(--new-soft); }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    color: var(--new); border: 1px solid var(--new); border-radius: 999px; padding: 0 7px; margin-left: 6px;
+    vertical-align: 1px;
+  }
+  code { font-family: "Cascadia Code", Consolas, ui-monospace, monospace; }
+  ol.qs { margin: 0; padding-left: 0; list-style: none; counter-reset: q; display: grid; gap: 10px; }
+  ol.qs li { counter-increment: q; display: grid; grid-template-columns: 28px 1fr; gap: 8px; }
+  ol.qs li::before {
+    content: counter(q); width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft);
+    color: var(--accent); font-weight: 700; font-size: 13px; display: grid; place-items: center;
+  }
+  .q { font-weight: 600; }
+  .expect { display: block; color: var(--muted); font-size: 13.5px; }
+  ul.rules { margin: 0; padding-left: 18px; }
+  ul.rules li { margin-bottom: 6px; }
+  .metrics { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 10px; }
+  .metric { border-left: 3px solid var(--accent); padding: 2px 0 2px 10px; }
+  .metric b { display: block; font-size: 22px; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .metric span { color: var(--muted); font-size: 12.5px; }
+  .note { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+  .run { background: var(--ink); color: var(--bg); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; overflow-x: auto; }
+  .link { margin-top: 10px; font-size: 14px; }
+  .link .slot { display: inline-block; min-width: 260px; border-bottom: 1px dashed var(--muted); color: var(--muted); }
+  footer { margin-top: 22px; color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media print {
+    body { background: #fff; }
+    .poster { padding: 0; }
+    section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="poster">
+  <header>
+    <div class="kicker">K5 · L3B · Day 03 — Research Agent Tool Eval · DoQuangVinh-2A202604122</div>
+    <h1>🔎 Research Agent biết hỏi lại trước khi đoán</h1>
+    <p class="lede">
+      Tìm tin tức trên web, xem tweet theo tài khoản hoặc chủ đề, đọc một URL, cho biết ngày giờ hiện tại,
+      trình bày thành digest và gửi lên Telegram <strong>chỉ khi bạn đã xác nhận</strong>.
+    </p>
+  </header>
+
+  <div class="grid">
+    <div class="stack">
+      <section>
+        <h2>Tool agent có</h2>
+        <div class="tools">
+          <div class="tool new"><code>current_time</code><span class="badge">TOOL MỚI</span>
+            <p>Ngày, giờ, thứ hiện tại theo múi giờ (mặc định giờ VN), giúp hiểu "hôm nay", "tuần này".</p></div>
+          <div class="tool"><code>clarify</code>
+            <p>Hỏi lại khi thiếu thông tin; xin xác nhận có/không trước khi gửi.</p></div>
+          <div class="tool"><code>lookup</code>
+            <p>Tìm web / tin tức theo khoảng thời gian (hôm nay, tuần, tháng, năm).</p></div>
+          <div class="tool"><code>fetch</code>
+            <p>Đọc nội dung một URL bạn đưa.</p></div>
+          <div class="tool"><code>timeline</code>
+            <p>Bài đăng gần đây của một tài khoản X/Twitter.</p></div>
+          <div class="tool"><code>social_search</code>
+            <p>Tìm tweet theo chủ đề, mới nhất hoặc nổi bật.</p></div>
+          <div class="tool"><code>format</code>
+            <p>Gom kết quả đã có thành digest markdown.</p></div>
+          <div class="tool"><code>send</code>
+            <p>Gửi lên Telegram channel private, chỉ khi <code>confirmed=true</code>.</p></div>
+          <div class="tool"><code>policy</code>
+            <p>Tra cứu policy nội bộ (trích nguồn, quyền riêng tư…).</p></div>
+          <div class="tool"><code>papers</code> · <code>paper_text</code>
+            <p>Tìm paper arXiv và trích text từ PDF.</p></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Agent cư xử thế nào</h2>
+        <ul class="rules">
+          <li><b>Thiếu thông tin thì hỏi lại:</b> không nói tài khoản nào, không có link → gọi <code>clarify</code>, không đoán.</li>
+          <li><b>Đã đủ thì làm luôn:</b> tên người, handle (kể cả có <code>@</code>), URL đầy đủ là đủ thông tin.</li>
+          <li><b>Gửi/đăng luôn cần xác nhận:</b> hỏi có/không trước; bạn huỷ thì không gửi.</li>
+          <li><b>Ngoài phạm vi research</b> (giải toán, viết code) → từ chối, không gọi tool.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section>
+        <h2>Thử ngay</h2>
+        <ol class="qs">
+          <li><div><span class="q">Hôm nay là thứ mấy, ngày bao nhiêu?</span>
+            <span class="expect">→ tool mới <code>current_time</code></span></div></li>
+          <li><div><span class="q">Bây giờ ở New York là mấy giờ?</span>
+            <span class="expect">→ <code>current_time(timezone="America/New_York")</code></span></div></li>
+          <li><div><span class="q">Tin tức AI hôm nay có gì nổi bật?</span>
+            <span class="expect">→ <code>lookup(topic="news", timeframe="day")</code></span></div></li>
+          <li><div><span class="q">Tóm tắt bài viết này hộ mình</span>
+            <span class="expect">→ agent hỏi lại link, rồi đọc bằng <code>fetch</code></span></div></li>
+          <li><div><span class="q">Đăng lên Telegram: 'Bản tin AI sáng nay đã sẵn sàng'</span>
+            <span class="expect">→ agent xin xác nhận có/không, không tự gửi</span></div></li>
+        </ol>
+        <div class="link">Link dùng thử: <span class="slot">(dán link trycloudflare.com khi showdown)</span></div>
+      </section>
+
+      <section>
+        <h2>Đo bằng eval (log thật)</h2>
+        <div class="metrics">
+          <div class="metric"><b>0.75 → 1.00</b><span>base eval, 20 case (v0 → v3)</span></div>
+          <div class="metric"><b>0.90</b><span>eval nhóm, 10 case (v5)</span></div>
+          <div class="metric"><b>76 / 0</b><span>pytest passed / failed</span></div>
+        </div>
+        <p class="note">OpenRouter · <code>openai/gpt-4o-mini</code>. Mỗi version chạy 1 lần; vài case
+          (M06, R13, G08) dao động giữa các lần chạy, chi tiết ở Phần B của <code>group_report.md</code>.</p>
+      </section>
+
+      <section>
+        <h2>Chạy UI</h2>
+        <div class="run"><code>cd starter_v0<br>.\.venv\Scripts\streamlit run app.py</code></div>
+        <p class="note">UI hiện mọi tool call kèm kết quả gốc; lỗi tool hiện ⚠️, không bị giấu.</p>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <span>Repo: K5-L3B-DAY03-DoQuangVinh-2A202604122-ResearchAgentToolEval</span>
+    <span>Phần A — giới thiệu agent · bản markdown trong <code>report/team/group_report.md</code></span>
+  </footer>
+</main>
+</body>
+</html>

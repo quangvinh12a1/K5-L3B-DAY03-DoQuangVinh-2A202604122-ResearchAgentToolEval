@@ -120,3 +120,64 @@ def test_my_new_tool_bad_input_from_model() -> None:
 
 def test_my_new_tool_failure_returns_error_dict() -> None:
     pytest.skip(TODO)
+
+
+# ---------------- current_time (tool mới của nhóm) ----------------
+
+from datetime import datetime, timezone as _utc_tz
+
+import tools.current_time.tool as current_time_module
+
+FROZEN_UTC = datetime(2026, 12, 1, 3, 30, 0, tzinfo=_utc_tz.utc)  # 10:30 giờ VN, Thứ Ba
+
+
+def _freeze_time(monkeypatch) -> None:
+    monkeypatch.setattr(current_time_module, "_utcnow", lambda: FROZEN_UTC)
+
+
+def test_current_time_default_timezone_is_vietnam(monkeypatch) -> None:
+    _freeze_time(monkeypatch)
+    result = TOOL_FUNCTIONS["current_time"]()
+    assert "error" not in result
+    assert result["timezone"] == "Asia/Ho_Chi_Minh"
+    assert result["date"] == "2026-12-01"
+    assert result["time"] == "10:30:00"
+    assert result["weekday"] == "Thứ Ba"
+    assert result["utc_offset"] == "+07:00"
+    assert result["iso"] == "2026-12-01T10:30:00+07:00"
+
+
+def test_current_time_converts_to_requested_timezone_across_date_line(monkeypatch) -> None:
+    # 03:30 UTC ngày 1/12 ở New York (UTC-5 mùa đông) vẫn là 22:30 ngày 30/11.
+    _freeze_time(monkeypatch)
+    result = TOOL_FUNCTIONS["current_time"](timezone="America/New_York")
+    assert result["date"] == "2026-11-30"
+    assert result["time"] == "22:30:00"
+    assert result["weekday"] == "Thứ Hai"
+    assert result["utc_offset"] == "-05:00"
+
+
+@pytest.mark.parametrize("bad_timezone", ["", "   ", None])
+def test_current_time_empty_timezone_falls_back_to_default(monkeypatch, bad_timezone) -> None:
+    _freeze_time(monkeypatch)
+    result = TOOL_FUNCTIONS["current_time"](timezone=bad_timezone)
+    assert "error" not in result
+    assert result["timezone"] == "Asia/Ho_Chi_Minh"
+
+
+@pytest.mark.parametrize("bad_timezone", ["Mars/Base", "GMT+7 Hanoi", "../../etc/passwd"])
+def test_current_time_unknown_timezone_returns_error_dict_not_raise(bad_timezone) -> None:
+    result = TOOL_FUNCTIONS["current_time"](timezone=bad_timezone)
+    assert result["error"] == "unknown_timezone"
+    assert "date" not in result
+    assert bad_timezone in result["message"]
+
+
+def test_current_time_non_string_timezone_returns_error_dict(monkeypatch) -> None:
+    _freeze_time(monkeypatch)
+    result = TOOL_FUNCTIONS["current_time"](timezone=7)
+    assert result == {
+        "tool": "current_time",
+        "error": "invalid_timezone",
+        "message": "timezone must be a string, got int",
+    }

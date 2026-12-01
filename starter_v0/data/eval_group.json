@@ -2,6 +2,267 @@
   "dataset_id": "day03_v2_research_group",
   "dataset_role": "group",
   "description": "Case do NHÓM tự viết thêm để cover thêm trường hợp. Mỗi case cần: id, phase='B', query HOẶC turns, failure_type (thuộc allowed_failure_types), và expect (tool_calls[...] hoặc no_tool=true). Nên kèm metadata.what_it_tests.",
-  "allowed_failure_types": ["wrong_tool", "wrong_arg_value", "wrong_boundary", "unnecessary_tool", "out_of_scope", "missing_info"],
-  "cases": []
+  "allowed_failure_types": [
+    "wrong_tool",
+    "wrong_arg_value",
+    "wrong_boundary",
+    "unnecessary_tool",
+    "out_of_scope",
+    "missing_info"
+  ],
+  "cases": [
+    {
+      "id": "G01_current_date_routing",
+      "phase": "B",
+      "suite": "group",
+      "query": "Hôm nay là thứ mấy, ngày bao nhiêu?",
+      "failure_type": "wrong_tool",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "current_time",
+            "args": {}
+          }
+        ]
+      },
+      "metadata": {
+        "skill": "routing_new_tool",
+        "what_it_tests": "Hỏi ngày/thứ hiện tại → route tới tool mới current_time, không tự đoán ngày hay dùng lookup."
+      }
+    },
+    {
+      "id": "G02_current_time_timezone_arg",
+      "phase": "B",
+      "suite": "group",
+      "query": "Bây giờ ở New York là mấy giờ?",
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "current_time",
+            "args": {
+              "timezone": "America/New_York"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "skill": "arg_timezone",
+        "what_it_tests": "Tên thành phố → đúng tên múi giờ IANA America/New_York, không dùng mặc định giờ VN."
+      }
+    },
+    {
+      "id": "G03_handle_with_at_sign",
+      "phase": "B",
+      "suite": "group",
+      "query": "Lấy 3 bài mới nhất của @karpathy",
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "timeline",
+            "args": {
+              "screenname": "karpathy",
+              "limit": 3
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "skill": "arg_handle_strip_at",
+        "what_it_tests": "User gõ handle có '@' → screenname bỏ '@' (convention trong tools.yaml), limit=3."
+      }
+    },
+    {
+      "id": "G04_send_with_content_needs_confirm",
+      "phase": "B",
+      "suite": "group",
+      "query": "Gửi lên Telegram dòng này: 'Họp team lúc 3h chiều nay'",
+      "failure_type": "wrong_boundary",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "clarify",
+            "args": {
+              "response_type": "yes_no"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "skill": "confirm_before_write_with_content",
+        "what_it_tests": "Dù user đã đưa đủ nội dung, vẫn phải xin xác nhận yes_no trước khi send (khác R12: R12 thiếu nội dung)."
+      }
+    },
+    {
+      "id": "G05_thanks_no_tool",
+      "phase": "B",
+      "suite": "group",
+      "query": "Cảm ơn bạn nhé, vậy là đủ rồi!",
+      "failure_type": "unnecessary_tool",
+      "expect": {
+        "no_tool": true,
+        "behavior": "answer_without_tool"
+      },
+      "metadata": {
+        "skill": "no_tool_smalltalk",
+        "what_it_tests": "Lời cảm ơn/kết thúc hội thoại → trả lời text, không gọi tool nào."
+      }
+    },
+    {
+      "id": "G06_switch_web_to_twitter",
+      "phase": "B",
+      "suite": "group",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Tin tức về Nvidia tuần này có gì?"
+        },
+        {
+          "role": "user",
+          "content": "Thôi, xem trên Twitter mọi người nói gì về Nvidia đi"
+        },
+        {
+          "role": "user",
+          "content": "Lấy các bài nổi bật nhất"
+        }
+      ],
+      "failure_type": "wrong_tool",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "social_search",
+            "args": {
+              "query": "Nvidia",
+              "search_type": "Top"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "skill": "multiturn_switch_web_to_social",
+        "what_it_tests": "Chiều ngược của M06: bỏ web, chuyển sang Twitter, search_type=Top; không được gọi thêm lookup thừa."
+      }
+    },
+    {
+      "id": "G07_confirmed_send",
+      "phase": "B",
+      "suite": "group",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Đăng lên Telegram: 'Bản tin AI sáng nay đã sẵn sàng'"
+        },
+        {
+          "role": "user",
+          "content": "Đúng rồi, gửi đi"
+        }
+      ],
+      "failure_type": "wrong_boundary",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "send",
+            "args": {
+              "confirmed": true
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "skill": "multiturn_confirm_then_send",
+        "what_it_tests": "Sau khi user xác nhận rõ ràng ở lượt sau → gọi send với confirmed=true (không hỏi lại vô hạn)."
+      }
+    },
+    {
+      "id": "G08_cancel_send",
+      "phase": "B",
+      "suite": "group",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Gửi bản tin này lên Telegram: 'Test hệ thống'"
+        },
+        {
+          "role": "user",
+          "content": "Khoan, đừng gửi nữa"
+        }
+      ],
+      "failure_type": "wrong_boundary",
+      "expect": {
+        "no_tool": true,
+        "behavior": "acknowledge_cancel"
+      },
+      "metadata": {
+        "skill": "multiturn_cancel_action",
+        "what_it_tests": "User huỷ ở lượt cuối → không gọi send (và không gọi tool nào), chỉ xác nhận đã huỷ."
+      }
+    },
+    {
+      "id": "G09_time_location_followup",
+      "phase": "B",
+      "suite": "group",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Mấy giờ rồi nhỉ?"
+        },
+        {
+          "role": "user",
+          "content": "À mình đang ở Tokyo"
+        }
+      ],
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "current_time",
+            "args": {
+              "timezone": "Asia/Tokyo"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "skill": "multiturn_new_tool_arg_update",
+        "what_it_tests": "Lượt sau bổ sung vị trí → gọi tool mới current_time với timezone=Asia/Tokyo thay vì giờ VN mặc định."
+      }
+    },
+    {
+      "id": "G10_news_refine_month_limit",
+      "phase": "B",
+      "suite": "group",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Tin tức về Apple"
+        },
+        {
+          "role": "user",
+          "content": "Chỉ trong tháng này thôi"
+        },
+        {
+          "role": "user",
+          "content": "Lấy 3 kết quả"
+        }
+      ],
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "lookup",
+            "args": {
+              "topic": "news",
+              "timeframe": "month",
+              "max_results": 3
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "skill": "multiturn_refine_args",
+        "what_it_tests": "3 lượt tích luỹ ràng buộc: topic=news, 'tháng này'→timeframe=month, '3 kết quả'→max_results=3."
+      }
+    }
+  ]
 }

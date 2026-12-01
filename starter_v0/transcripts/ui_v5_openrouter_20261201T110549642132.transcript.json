@@ -1,0 +1,29 @@
+{
+  "transcript_id": "ui_v5_openrouter_20261201T110549642132",
+  "version": "v5",
+  "artifact_version": "v5+p3a7404c922de+t551e57aae550",
+  "prompt_hash": "3a7404c922de35ea4ace3b326e78614d8a5f3e9255967e80563bc1053f632e82",
+  "tools_hash": "551e57aae5503040b99e74cfe8b2550ba2ffe4697d0286624aad92cbecb8e81b",
+  "provider": "openrouter",
+  "model": "openai/gpt-4o-mini",
+  "system_prompt": "C:\\aithucchien_2\\K5-L3B-DAY03-DoQuangVinh-2A202604122ResearchAgentToolEval\\starter_v0\\artifacts\\system_prompt.md",
+  "tools": "C:\\aithucchien_2\\K5-L3B-DAY03-DoQuangVinh-2A202604122ResearchAgentToolEval\\starter_v0\\artifacts\\tools.yaml",
+  "history_window": 5,
+  "max_tool_rounds": 4,
+  "interface": "streamlit",
+  "created_at": "2026-12-01T11:05:49",
+  "updated_at": "2026-12-01T11:06:05",
+  "turns": [
+    {
+      "turn_index": 1,
+      "started_at": "2026-12-01T11:06:02",
+      "user": "Hôm nay là thứ mấy, ngày bao nhiêu?",
+      "status": "provider_error",
+      "assistant_text": null,
+      "rounds": [],
+      "tool_events": [],
+      "error": "UnicodeEncodeError: 'charmap' codec can't encode character '\\U0001f527' in position 0: character maps to <undefined>",
+      "ended_at": "2026-12-01T11:06:05"
+    }
+  ]
+}

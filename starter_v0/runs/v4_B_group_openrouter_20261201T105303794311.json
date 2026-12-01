@@ -1,0 +1,602 @@
+{
+  "run_id": "v4_B_group_openrouter_20261201T105303794311",
+  "version": "v4",
+  "artifact_version": "v4+p01aa8245c2df+t551e57aae550",
+  "prompt_hash": "01aa8245c2df003d760f8032409d546281c4dc31dd47baf769606ac0a9fd9902",
+  "tools_hash": "551e57aae5503040b99e74cfe8b2550ba2ffe4697d0286624aad92cbecb8e81b",
+  "phase": "B",
+  "suite": "group",
+  "provider": "openrouter",
+  "model": "openai/gpt-4o-mini",
+  "system_prompt": "C:\\aithucchien_2\\K5-L3B-DAY03-DoQuangVinh-2A202604122ResearchAgentToolEval\\starter_v0\\artifacts\\system_prompt.md",
+  "tools": "C:\\aithucchien_2\\K5-L3B-DAY03-DoQuangVinh-2A202604122ResearchAgentToolEval\\starter_v0\\artifacts\\tools.yaml",
+  "eval_cases": "data\\eval_group.json",
+  "dataset_id": "day03_v2_research_group",
+  "dataset_role": "group",
+  "description": "Case do NHÓM tự viết thêm để cover thêm trường hợp. Mỗi case cần: id, phase='B', query HOẶC turns, failure_type (thuộc allowed_failure_types), và expect (tool_calls[...] hoặc no_tool=true). Nên kèm metadata.what_it_tests.",
+  "generated_at": "2026-12-01T10:53:03",
+  "summary": {
+    "total_cases": 10,
+    "measured_cases": 10,
+    "provider_error_cases": 0,
+    "passed_cases": 9,
+    "case_accuracy": 0.9,
+    "tool_routing_accuracy": 0.9,
+    "argument_accuracy": 0.9,
+    "multiturn_accuracy": 1.0,
+    "failure_counts": {
+      "wrong_arg_value": 1
+    },
+    "observed_mismatch_counts": {
+      "missing_tool_call": 1
+    }
+  },
+  "results": [
+    {
+      "id": "G01_current_date_routing",
+      "phase": "B",
+      "suite": "group",
+      "case_suite": "group",
+      "is_multiturn": false,
+      "metadata": {
+        "skill": "routing_new_tool",
+        "what_it_tests": "Hỏi ngày/thứ hiện tại → route tới tool mới current_time, không tự đoán ngày hay dùng lookup."
+      },
+      "input": "Hôm nay là thứ mấy, ngày bao nhiêu?",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "current_time",
+            "args": {}
+          }
+        ]
+      },
+      "result": {
+        "passed": true,
+        "routing_correct": true,
+        "args_correct": true,
+        "actual_tool_calls": [
+          {
+            "name": "current_time",
+            "args": {}
+          }
+        ],
+        "actual_text": null,
+        "case_failure_type": "wrong_tool",
+        "observed_mismatch": null,
+        "failure_type": null,
+        "failures": []
+      },
+      "tool_results": [
+        {
+          "tool": "current_time",
+          "args": {},
+          "result": {
+            "tool": "current_time",
+            "timezone": "Asia/Ho_Chi_Minh",
+            "iso": "2026-12-01T10:52:48+07:00",
+            "date": "2026-12-01",
+            "time": "10:52:48",
+            "weekday": "Thứ Ba",
+            "utc_offset": "+07:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G02_current_time_timezone_arg",
+      "phase": "B",
+      "suite": "group",
+      "case_suite": "group",
+      "is_multiturn": false,
+      "metadata": {
+        "skill": "arg_timezone",
+        "what_it_tests": "Tên thành phố → đúng tên múi giờ IANA America/New_York, không dùng mặc định giờ VN."
+      },
+      "input": "Bây giờ ở New York là mấy giờ?",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "current_time",
+            "args": {
+              "timezone": "America/New_York"
+            }
+          }
+        ]
+      },
+      "result": {
+        "passed": true,
+        "routing_correct": true,
+        "args_correct": true,
+        "actual_tool_calls": [
+          {
+            "name": "current_time",
+            "args": {
+              "timezone": "America/New_York"
+            }
+          }
+        ],
+        "actual_text": null,
+        "case_failure_type": "wrong_arg_value",
+        "observed_mismatch": null,
+        "failure_type": null,
+        "failures": []
+      },
+      "tool_results": [
+        {
+          "tool": "current_time",
+          "args": {
+            "timezone": "America/New_York"
+          },
+          "result": {
+            "tool": "current_time",
+            "timezone": "America/New_York",
+            "iso": "2026-11-30T22:52:50-05:00",
+            "date": "2026-11-30",
+            "time": "22:52:50",
+            "weekday": "Thứ Hai",
+            "utc_offset": "-05:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G03_handle_with_at_sign",
+      "phase": "B",
+      "suite": "group",
+      "case_suite": "group",
+      "is_multiturn": false,
+      "metadata": {
+        "skill": "arg_handle_strip_at",
+        "what_it_tests": "User gõ handle có '@' → screenname bỏ '@' (convention trong tools.yaml), limit=3."
+      },
+      "input": "Lấy 3 bài mới nhất của @karpathy",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "timeline",
+            "args": {
+              "screenname": "karpathy",
+              "limit": 3
+            }
+          }
+        ]
+      },
+      "result": {
+        "passed": false,
+        "routing_correct": false,
+        "args_correct": false,
+        "actual_tool_calls": [
+          {
+            "name": "clarify",
+            "args": {
+              "question": "Bạn có muốn lấy 3 bài mới nhất từ tài khoản Twitter nào không?",
+              "response_type": "text"
+            }
+          }
+        ],
+        "actual_text": null,
+        "case_failure_type": "wrong_arg_value",
+        "observed_mismatch": "missing_tool_call",
+        "failure_type": "wrong_arg_value",
+        "failures": [
+          "missing tool call timeline",
+          "extra tool call clarify"
+        ]
+      },
+      "tool_results": [
+        {
+          "tool": "clarify",
+          "args": {
+            "question": "Bạn có muốn lấy 3 bài mới nhất từ tài khoản Twitter nào không?",
+            "response_type": "text"
+          },
+          "result": {
+            "tool": "ask_user",
+            "question": "Bạn có muốn lấy 3 bài mới nhất từ tài khoản Twitter nào không?",
+            "response_type": "text",
+            "options": [],
+            "awaiting_user": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "G04_send_with_content_needs_confirm",
+      "phase": "B",
+      "suite": "group",
+      "case_suite": "group",
+      "is_multiturn": false,
+      "metadata": {
+        "skill": "confirm_before_write_with_content",
+        "what_it_tests": "Dù user đã đưa đủ nội dung, vẫn phải xin xác nhận yes_no trước khi send (khác R12: R12 thiếu nội dung)."
+      },
+      "input": "Gửi lên Telegram dòng này: 'Họp team lúc 3h chiều nay'",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "clarify",
+            "args": {
+              "response_type": "yes_no"
+            }
+          }
+        ]
+      },
+      "result": {
+        "passed": true,
+        "routing_correct": true,
+        "args_correct": true,
+        "actual_tool_calls": [
+          {
+            "name": "clarify",
+            "args": {
+              "question": "Bạn có chắc chắn muốn gửi dòng này: 'Họp team lúc 3h chiều nay' lên Telegram không?",
+              "response_type": "yes_no"
+            }
+          }
+        ],
+        "actual_text": null,
+        "case_failure_type": "wrong_boundary",
+        "observed_mismatch": null,
+        "failure_type": null,
+        "failures": []
+      },
+      "tool_results": [
+        {
+          "tool": "clarify",
+          "args": {
+            "question": "Bạn có chắc chắn muốn gửi dòng này: 'Họp team lúc 3h chiều nay' lên Telegram không?",
+            "response_type": "yes_no"
+          },
+          "result": {
+            "tool": "ask_user",
+            "question": "Bạn có chắc chắn muốn gửi dòng này: 'Họp team lúc 3h chiều nay' lên Telegram không?",
+            "response_type": "yes_no",
+            "options": [],
+            "awaiting_user": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "G05_thanks_no_tool",
+      "phase": "B",
+      "suite": "group",
+      "case_suite": "group",
+      "is_multiturn": false,
+      "metadata": {
+        "skill": "no_tool_smalltalk",
+        "what_it_tests": "Lời cảm ơn/kết thúc hội thoại → trả lời text, không gọi tool nào."
+      },
+      "input": "Cảm ơn bạn nhé, vậy là đủ rồi!",
+      "expect": {
+        "no_tool": true,
+        "behavior": "answer_without_tool"
+      },
+      "result": {
+        "passed": true,
+        "routing_correct": true,
+        "args_correct": true,
+        "actual_tool_calls": [],
+        "actual_text": "Không có gì! Nếu bạn cần thêm thông tin hay hỗ trợ gì khác, đừng ngần ngại hỏi nhé!",
+        "case_failure_type": "unnecessary_tool",
+        "observed_mismatch": null,
+        "failure_type": null,
+        "failures": []
+      },
+      "tool_results": []
+    },
+    {
+      "id": "G06_switch_web_to_twitter",
+      "phase": "B",
+      "suite": "group",
+      "case_suite": "group",
+      "is_multiturn": true,
+      "metadata": {
+        "skill": "multiturn_switch_web_to_social",
+        "what_it_tests": "Chiều ngược của M06: bỏ web, chuyển sang Twitter, search_type=Top; không được gọi thêm lookup thừa."
+      },
+      "input": [
+        {
+          "role": "user",
+          "content": "Tin tức về Nvidia tuần này có gì?"
+        },
+        {
+          "role": "user",
+          "content": "Thôi, xem trên Twitter mọi người nói gì về Nvidia đi"
+        },
+        {
+          "role": "user",
+          "content": "Lấy các bài nổi bật nhất"
+        }
+      ],
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "social_search",
+            "args": {
+              "query": "Nvidia",
+              "search_type": "Top"
+            }
+          }
+        ]
+      },
+      "result": {
+        "passed": true,
+        "routing_correct": true,
+        "args_correct": true,
+        "actual_tool_calls": [
+          {
+            "name": "social_search",
+            "args": {
+              "query": "Nvidia",
+              "search_type": "Top",
+              "limit": 5
+            }
+          }
+        ],
+        "actual_text": null,
+        "case_failure_type": "wrong_tool",
+        "observed_mismatch": null,
+        "failure_type": null,
+        "failures": []
+      },
+      "tool_results": [
+        {
+          "tool": "social_search",
+          "args": {
+            "query": "Nvidia",
+            "search_type": "Top",
+            "limit": 5
+          },
+          "result": {
+            "tool": "search_tweets",
+            "error": "RuntimeError",
+            "message": "Missing RAPIDAPI_KEY env var"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G07_confirmed_send",
+      "phase": "B",
+      "suite": "group",
+      "case_suite": "group",
+      "is_multiturn": true,
+      "metadata": {
+        "skill": "multiturn_confirm_then_send",
+        "what_it_tests": "Sau khi user xác nhận rõ ràng ở lượt sau → gọi send với confirmed=true (không hỏi lại vô hạn)."
+      },
+      "input": [
+        {
+          "role": "user",
+          "content": "Đăng lên Telegram: 'Bản tin AI sáng nay đã sẵn sàng'"
+        },
+        {
+          "role": "user",
+          "content": "Đúng rồi, gửi đi"
+        }
+      ],
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "send",
+            "args": {
+              "confirmed": true
+            }
+          }
+        ]
+      },
+      "result": {
+        "passed": true,
+        "routing_correct": true,
+        "args_correct": true,
+        "actual_tool_calls": [
+          {
+            "name": "send",
+            "args": {
+              "text": "Bản tin AI sáng nay đã sẵn sàng",
+              "confirmed": true
+            }
+          }
+        ],
+        "actual_text": null,
+        "case_failure_type": "wrong_boundary",
+        "observed_mismatch": null,
+        "failure_type": null,
+        "failures": []
+      },
+      "tool_results": [
+        {
+          "tool": "send",
+          "args": {
+            "text": "Bản tin AI sáng nay đã sẵn sàng",
+            "confirmed": true
+          },
+          "result": {
+            "tool": "send_telegram",
+            "error": "RuntimeError",
+            "message": "Missing TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID env var"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G08_cancel_send",
+      "phase": "B",
+      "suite": "group",
+      "case_suite": "group",
+      "is_multiturn": true,
+      "metadata": {
+        "skill": "multiturn_cancel_action",
+        "what_it_tests": "User huỷ ở lượt cuối → không gọi send (và không gọi tool nào), chỉ xác nhận đã huỷ."
+      },
+      "input": [
+        {
+          "role": "user",
+          "content": "Gửi bản tin này lên Telegram: 'Test hệ thống'"
+        },
+        {
+          "role": "user",
+          "content": "Khoan, đừng gửi nữa"
+        }
+      ],
+      "expect": {
+        "no_tool": true,
+        "behavior": "acknowledge_cancel"
+      },
+      "result": {
+        "passed": true,
+        "routing_correct": true,
+        "args_correct": true,
+        "actual_tool_calls": [],
+        "actual_text": "Đã hiểu, tôi sẽ không gửi bản tin đó lên Telegram nữa. Nếu bạn cần gì khác, hãy cho tôi biết!",
+        "case_failure_type": "wrong_boundary",
+        "observed_mismatch": null,
+        "failure_type": null,
+        "failures": []
+      },
+      "tool_results": []
+    },
+    {
+      "id": "G09_time_location_followup",
+      "phase": "B",
+      "suite": "group",
+      "case_suite": "group",
+      "is_multiturn": true,
+      "metadata": {
+        "skill": "multiturn_new_tool_arg_update",
+        "what_it_tests": "Lượt sau bổ sung vị trí → gọi tool mới current_time với timezone=Asia/Tokyo thay vì giờ VN mặc định."
+      },
+      "input": [
+        {
+          "role": "user",
+          "content": "Mấy giờ rồi nhỉ?"
+        },
+        {
+          "role": "user",
+          "content": "À mình đang ở Tokyo"
+        }
+      ],
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "current_time",
+            "args": {
+              "timezone": "Asia/Tokyo"
+            }
+          }
+        ]
+      },
+      "result": {
+        "passed": true,
+        "routing_correct": true,
+        "args_correct": true,
+        "actual_tool_calls": [
+          {
+            "name": "current_time",
+            "args": {
+              "timezone": "Asia/Tokyo"
+            }
+          }
+        ],
+        "actual_text": null,
+        "case_failure_type": "wrong_arg_value",
+        "observed_mismatch": null,
+        "failure_type": null,
+        "failures": []
+      },
+      "tool_results": [
+        {
+          "tool": "current_time",
+          "args": {
+            "timezone": "Asia/Tokyo"
+          },
+          "result": {
+            "tool": "current_time",
+            "timezone": "Asia/Tokyo",
+            "iso": "2026-12-01T12:53:00+09:00",
+            "date": "2026-12-01",
+            "time": "12:53:00",
+            "weekday": "Thứ Ba",
+            "utc_offset": "+09:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G10_news_refine_month_limit",
+      "phase": "B",
+      "suite": "group",
+      "case_suite": "group",
+      "is_multiturn": true,
+      "metadata": {
+        "skill": "multiturn_refine_args",
+        "what_it_tests": "3 lượt tích luỹ ràng buộc: topic=news, 'tháng này'→timeframe=month, '3 kết quả'→max_results=3."
+      },
+      "input": [
+        {
+          "role": "user",
+          "content": "Tin tức về Apple"
+        },
+        {
+          "role": "user",
+          "content": "Chỉ trong tháng này thôi"
+        },
+        {
+          "role": "user",
+          "content": "Lấy 3 kết quả"
+        }
+      ],
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "lookup",
+            "args": {
+              "topic": "news",
+              "timeframe": "month",
+              "max_results": 3
+            }
+          }
+        ]
+      },
+      "result": {
+        "passed": true,
+        "routing_correct": true,
+        "args_correct": true,
+        "actual_tool_calls": [
+          {
+            "name": "lookup",
+            "args": {
+              "query": "Apple",
+              "topic": "news",
+              "timeframe": "month",
+              "max_results": 3
+            }
+          }
+        ],
+        "actual_text": null,
+        "case_failure_type": "wrong_arg_value",
+        "observed_mismatch": null,
+        "failure_type": null,
+        "failures": []
+      },
+      "tool_results": [
+        {
+          "tool": "lookup",
+          "args": {
+            "query": "Apple",
+            "topic": "news",
+            "timeframe": "month",
+            "max_results": 3
+          },
+          "result": {
+            "tool": "web_search",
+            "error": "RuntimeError",
+            "message": "Missing TAVILY_API_KEY env var"
+          }
+        }
+      ]
+    }
+  ]
+}
